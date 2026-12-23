@@ -52,14 +52,32 @@ main{flex:1}
 .page h1{font-family:var(--mono);font-size:1rem;color:var(--soft);margin-bottom:2.5rem}
 .page h2{font-size:1.6rem;margin:2.5rem 0 .75rem}
 
-.pubs{list-style:none;margin:0;padding:0}
-.pubs li{padding:1.2rem 0;border-top:1px solid var(--rule)}
-.pubs li:last-child{border-bottom:1px solid var(--rule)}
-.pubs .title{font-size:1.3rem;display:block}
-.pubs .meta{color:var(--soft);display:block;margin-top:.15rem}
-.pubs .links{font-family:var(--mono);font-size:.8rem;margin-top:.5rem}
-.pubs .links a{margin-right:1.2rem}
-.year{font-family:var(--mono);font-size:.85rem;color:var(--soft);margin:2rem 0 0}
+/* writing: a centred index across two columns, read down the left and then the right */
+.page.writing{width:min(1090px,90vw);padding-bottom:3rem}
+.page.writing h1{
+  font-family:var(--serif);font-size:1.8rem;line-height:1.2;color:var(--ink);text-align:center;
+  text-transform:uppercase;letter-spacing:.42em;margin:0 -.42em clamp(1.75rem,5vh,3.5rem) 0;
+}
+.pubs{
+  list-style:none;margin:0;padding:0;text-align:center;
+  display:grid;grid-template-columns:repeat(2,minmax(0,480px));grid-template-rows:repeat(4,auto);grid-auto-flow:column;
+  justify-content:center;column-gap:clamp(3rem,8vw,8rem);row-gap:clamp(1.25rem,3.6vh,2.4rem);
+}
+.pubs .title{display:block;width:fit-content;margin:0 auto;border:0;font-size:1.4rem;line-height:1.3;text-wrap:balance;text-underline-offset:.2em;text-decoration-thickness:1px}
+.pubs .title:hover,.pubs .title:focus-visible{text-decoration:underline}
+.pubs .nb{white-space:nowrap}
+.pubs .meta{display:block;max-width:22em;margin:.2rem auto 0;line-height:1.4;color:var(--soft);text-wrap:balance}
+.pubs .year{display:block;font-size:1rem;line-height:1.4;letter-spacing:.06em;color:var(--soft)}
+/* an ivy leaf, the old printers' ornament, closes the second column */
+.pubs::after{
+  content:"";align-self:center;justify-self:center;width:46px;height:46px;background:var(--ink);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='rotate(-62 50 52)'%3E%3Cpath d='M50 30C58 14 84 14 88 36C93 62 62 68 50 94C47 70 14 66 12 40C11 16 40 13 50 30Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' d='M50 31C51 17 45 6 33 5C22 4 17 15 24 20C29 23 35 19 32 14'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='rotate(-62 50 52)'%3E%3Cpath d='M50 30C58 14 84 14 88 36C93 62 62 68 50 94C47 70 14 66 12 40C11 16 40 13 50 30Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' d='M50 31C51 17 45 6 33 5C22 4 17 15 24 20C29 23 35 19 32 14'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+}
+@media (max-width:800px){
+  .pubs{display:flex;flex-direction:column;align-items:center;gap:2rem}
+  .page.writing h1{font-size:1.5rem}
+}
 
 /* photos on inner pages — same size and caption as the home page */
 .page .photo{margin:3rem 0 0;text-align:center}
@@ -77,10 +95,9 @@ footer{font-family:var(--mono);font-size:.75rem;color:var(--soft);padding:1.5rem
 
 @media (max-width:600px){
   nav{flex-direction:column;gap:.8rem;align-items:flex-start;position:relative}
-  /* de | en and the fortress icon sit on the top row, opposite the name */
-  nav li.lang,nav li:last-child{position:absolute;top:1.5rem;height:2rem;display:flex;align-items:center}
+  /* the fortress icon sits on the top row, opposite the name */
+  nav li:last-child{position:absolute;top:1.5rem;height:2rem;display:flex;align-items:center}
   nav li:last-child{right:clamp(1.2rem,4vw,3rem)}
-  nav li.lang{right:calc(clamp(1.2rem,4vw,3rem) + 28px + 1rem)}
   .contact-list span{display:block;width:auto;line-height:1.2;margin-top:.8rem}
 }
 
@@ -93,9 +110,11 @@ body::before{
   -webkit-mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.12) 25%,rgba(0,0,0,.12) 75%,#000 100%);
           mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.12) 25%,rgba(0,0,0,.12) 75%,#000 100%);
 }
+/* writing: the two columns are wider than the other pages' text, so the fade reaches further out */
+.writing-page::before{-webkit-mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.12) 12%,rgba(0,0,0,.12) 88%,#000 100%);mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.12) 12%,rgba(0,0,0,.12) 88%,#000 100%)}
 /* landing page: the whole fortress at a flat 30% */
 .home-page::before{-webkit-mask-image:none;mask-image:none;opacity:.3}
-@media (max-width:600px){body::before{-webkit-mask-image:none;mask-image:none;opacity:.35}.home-page::before{opacity:.3}}
+@media (max-width:600px){body::before,.writing-page::before{-webkit-mask-image:none;mask-image:none;opacity:.35}.home-page::before{opacity:.3}}
 
 /* nav icon: draws the fortress, then everything fades back */
 body::before{transition:opacity .9s ease}
@@ -112,13 +131,3 @@ body.drawing::before{opacity:0}
 body.drawing main,body.drawing footer{opacity:0}
 .fort-draw{position:fixed;inset:0;z-index:-1;pointer-events:none}
 .fort-draw svg{width:100%;height:100%;display:block}
-
-/* de | en switch */
-.lang{display:flex;align-items:center;gap:.4rem}
-.lang button{font:inherit;letter-spacing:inherit;color:var(--soft);background:none;border:0;padding:0;cursor:pointer;transition:color .3s ease}
-.lang button:hover,.lang button:focus-visible{color:var(--ink)}
-.lang button:focus-visible{outline:1px dashed var(--ink);outline-offset:3px}
-.lang button[aria-pressed="true"]{color:var(--ink);border-bottom:1px solid var(--ink)}
-.lang span{color:var(--rule)}
-/* each word is wrapped in .dw only while the switch animation runs */
-.dw{display:inline-block;will-change:transform,opacity}
