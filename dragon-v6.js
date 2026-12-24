@@ -1,8 +1,10 @@
 /* dragon — an outline dragon that flies out of the photograph's horizon (nav icon, experiment).
    Self-contained: it adds its own button and styles. To remove it, delete this file and the
-   <script src="dragon-v5.js"> line in each html file.
+   <script src="dragon-v6.js"> line in each html file.
    The dragon is a 3D model drawn in lines only: its surfaces are never coloured, they just
-   hide the lines behind them, so the photograph shows through. */
+   hide the lines behind them, so the photograph shows through.
+   It only flies on pages with one of the photos below (home, contact). On the other pages the
+   icon stays in the same place as a still drawing: no hover, no click, not announced. */
 (function(){
   /* ---------- settings ---------- */
   var INK=[43/255,36/255,24/255], TOTAL=16.8;      // appears at 0, fills the window at 15, then sweeps overhead
@@ -21,13 +23,19 @@
   var css=document.createElement('style');
   css.textContent='.dragon-sky{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}'+
     'body.dragon-near main,body.dragon-near footer{opacity:.1;transition:opacity 2.6s ease}'+
+    '.dragon-still{display:block;line-height:0;color:#000;opacity:.35;pointer-events:none}'+
     '@media (pointer:coarse){#dragon{position:relative}#dragon::after{content:"";position:absolute;inset:-11px -8px}}'+  // finger-sized tap area
     '@media (max-width:600px){nav li.dragon-li{position:absolute;top:1.5rem;height:2rem;display:flex;align-items:center;right:calc(clamp(1.2rem,4vw,3rem) + 28px + 1rem)}}';
   document.head.appendChild(css);
   var li=document.createElement('li');li.className='dragon-li';
-  li.innerHTML='<button class="fort-btn" id="dragon" type="button" aria-label="Release the dragon" title="dragon"><svg viewBox="0 0 30 24" width="28" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">'+
-    '<path d="M1.2 8.2L4.6 5.4L3.6 3.4L7 5L9.6 7.8Q10.6 11 13 12.2L10.8 1.6Q18 2.4 21 8.8Q18.6 8.2 17.8 10.2Q16.4 9.4 15.6 11.6"/><path d="M10.8 1.6L16 10M10.8 1.6L17.8 10.2"/><path d="M1.2 8.2L4.8 8.8L3.2 10.4L6.6 10.2Q7.6 15.4 12.4 17L11.4 20.4M14.6 17.4L14.4 20.8"/><path d="M13 12.2Q18.4 12.6 20.2 16.4Q22 20.6 25.4 18Q27.2 16.2 25.6 14.2L28.8 12.6L27.8 16.2Q27.2 21.4 22.8 21.4Q18.8 21 16.6 17.4L12.4 17"/></svg></button>';
+  var icon='<svg viewBox="0 0 30 24" width="28" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">'+
+    '<path d="M1.2 8.2L4.6 5.4L3.6 3.4L7 5L9.6 7.8Q10.6 11 13 12.2L10.8 1.6Q18 2.4 21 8.8Q18.6 8.2 17.8 10.2Q16.4 9.4 15.6 11.6"/><path d="M10.8 1.6L16 10M10.8 1.6L17.8 10.2"/><path d="M1.2 8.2L4.8 8.8L3.2 10.4L6.6 10.2Q7.6 15.4 12.4 17L11.4 20.4M14.6 17.4L14.4 20.8"/><path d="M13 12.2Q18.4 12.6 20.2 16.4Q22 20.6 25.4 18Q27.2 16.2 25.6 14.2L28.8 12.6L27.8 16.2Q27.2 21.4 22.8 21.4Q18.8 21 16.6 17.4L12.4 17"/></svg>';
+  var active=!!photo();
+  li.innerHTML=active?'<button class="fort-btn" id="dragon" type="button" aria-label="Release the dragon" title="dragon">'+icon+'</button>'
+    :'<span class="dragon-still">'+icon+'</span>';
+  if(!active)li.setAttribute('aria-hidden','true');
   fort.closest('li').before(li);
+  if(!active)return;
   var btn=li.firstChild;
 
   /* ---------- small vector kit ---------- */
@@ -379,7 +387,7 @@
   function start(){
     if(run||document.body.classList.contains('drawing'))return;
     var ph=photo();
-    if(!ph){location.href='index.html#dragon';return}
+    if(!ph)return;
     if(!M)build();
     var R=makeGL();if(!R)return;
     var cv=document.createElement('canvas');cv.className='dragon-sky';cv.setAttribute('aria-hidden','true');
@@ -423,6 +431,4 @@
     setTimeout(function(){if(run)raf=requestAnimationFrame(tick)},500);
   }
   btn.addEventListener('click',start);
-  if(location.hash==='#dragon')addEventListener('load',function(){
-    history.replaceState(null,'',location.pathname+location.search);setTimeout(start,600)});
 })();
